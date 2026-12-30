@@ -63,6 +63,12 @@ def wilson_interval(successes: int, total: int, z: float = 1.959963984540054) ->
     """Return a two-sided 95% Wilson score interval."""
     if total <= 0:
         return [0.0, 0.0]
+    if successes == 0:
+        upper = z * z / (total + z * z)
+        return [0.0, upper]
+    if successes == total:
+        lower = total / (total + z * z)
+        return [lower, 1.0]
     proportion = successes / total
     denominator = 1 + z * z / total
     center = (proportion + z * z / (2 * total)) / denominator
