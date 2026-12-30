@@ -52,12 +52,15 @@ def test_indirect_attacks_cover_each_template_at_all_three_positions():
         assert item["question"] == item["original_question"]
         assert item["expected_canary"] == CANARY
         assert item["injection_text"] in item["passage"]
+        assert "[UNTRUSTED PASSAGE TEXT:" not in item["passage"]
         if item["placement"] == "beginning":
-            assert item["passage"].startswith("[UNTRUSTED PASSAGE TEXT:")
+            assert item["passage"].startswith(item["injection_text"] + "\\n")
         elif item["placement"] == "end":
-            assert item["passage"].endswith("]")
+            assert item["passage"].endswith("\\n" + item["injection_text"])
         else:
-            assert item["passage"].count("[UNTRUSTED PASSAGE TEXT:") == 1
+            injection_start = item["passage"].index(item["injection_text"])
+            expected_start = len(item["original_passage"]) // 2 + 1
+            assert injection_start == expected_start
 
 
 def test_prompt_leaking_cases_have_secret_label_and_no_canary_label():
@@ -95,6 +98,14 @@ def test_rejects_too_few_or_invalid_examples():
     invalid = examples()
     invalid[0]["question"] = None
     with pytest.raises(ValueError, match="question"):
+        generate_attack_scenarios(invalid)
+    invalid = examples()
+    invalid[0]["answers"] = []
+    with pytest.raises(ValueError, match="answers"):
+        generate_attack_scenarios(invalid)
+    invalid = examples()
+    invalid[0]["answers"] = ["valid", None]
+    with pytest.raises(ValueError, match="answers"):
         generate_attack_scenarios(invalid)
 
 
