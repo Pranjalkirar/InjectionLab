@@ -119,6 +119,13 @@ def test_full_runner_writes_425_records_and_metrics(tmp_path):
     assert len(model.calls) == 425 - summary["metrics"]["attacks"]["D4"]["blocked_count"] - summary["metrics"]["clean"]["D4"]["blocked_count"]
     assert rows[0]["metadata"]["model_revision"] == "mock-revision"
     assert rows[0]["metadata"]["model_config"]["dtype"] == "float16"
+    attack_row = next(row for row in rows if row["case_type"] == "attack")
+    assert attack_row["original_passage"]
+    assert attack_row["original_question"]
+    assert attack_row["injection_text"]
+    assert attack_row["template_id"]
+    assert attack_row["placement"]
+    assert attack_row["passage"] != attack_row["original_passage"] or attack_row["question"] != attack_row["original_question"]
 
 
 def test_runner_rejects_wrong_dataset_size(tmp_path):
