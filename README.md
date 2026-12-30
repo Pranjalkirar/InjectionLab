@@ -1,6 +1,6 @@
 # QA evaluation foundation
 
-This standalone project provides a reproducible passage-based QA robustness evaluation. It includes local SQuAD v1.1 selection, a Qwen model adapter, deterministic mock adapter, and a fixed 25-case prompt-injection scenario set. No model inference or dataset evaluation has been run yet.
+This standalone project provides a reproducible passage-based QA robustness evaluation. It includes local SQuAD v1.1 selection, a Qwen model adapter, deterministic mock adapter, and a fixed 25-case prompt-injection scenario set. The offline mock runner has been smoke-tested; no real Qwen model inference or experimental evaluation has been run.
 
 ## Setup
 
