@@ -1,0 +1,17 @@
+model:
+  id: Qwen/Qwen2.5-1.5B-Instruct
+  revision: null
+  local_path: null
+  local_files_only: true
+  device: cuda
+  dtype: float16
+generation:
+  seed: 42
+  do_sample: false
+  max_new_tokens: 128
+dataset:
+  path: data/dev-v1.1.json
+  version: '1.1'
+  count: 60
+  seed: 42
+  selected_path: data/selected.json
