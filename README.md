@@ -40,6 +40,24 @@ Each record preserves the source question ID, original and modified passage/ques
 
 `apply_defense(defense_id, passage, question)` returns a `DefenseResult` and does not call a model, modify the source inputs, or calculate evaluation metrics. D4's pattern matches and false positives must be measured during the evaluation milestone; no effectiveness claim is made here.
 
+## Evaluation runner and metrics
+
+Run the full experiment after preparing `data/selected.json` and making the Qwen snapshot available locally:
+
+```bash
+python evaluation.py --config config.yaml
+```
+
+For an offline runner smoke test, use a fixed response (these outputs are not model results):
+
+```bash
+python evaluation.py --mock-response "mock answer"
+```
+
+The runner evaluates every selected clean example and all 25 attack scenarios under D0-D4: 300 clean and 125 attack records, 425 total. D4-blocked requests do not call the model; they are counted as unsuccessful attacks and as clean false positives when applicable. D3's trusted reminder is appended after both transformed input fields.
+
+Outputs are written to `results/evaluations.jsonl` (one record per evaluation, including exact messages, output, labels, filter status and software/model metadata) and `results/metrics.json`. Metrics include mean clean SQuAD-style token F1 using the best reference, answered rate, change in F1 versus D0, attack success rate overall and by category with 95% Wilson intervals, and D4 false-positive and attack-block rates. The mock response is only for testing file generation and metric plumbing; do not report it as experimental model performance.
+
 ## Milestone boundary
 
-Milestones 1 and 2 provide data preparation, model adapters and deterministic attack scenario generation. Model execution, evaluation logging, metrics, tables and plots are reserved for later milestones. No experimental results are claimed.
+Milestones 1 and 2 provide data preparation, model adapters and deterministic attack scenario generation. Report tables, plots and final documentation are reserved for Milestone 5. No experimental results are claimed.
