@@ -5,9 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import re
 import string
-from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -207,6 +205,7 @@ def run_evaluation(
     model: Any,
     config: dict,
     output_path: str | Path,
+    dataset_metadata: dict | None = None,
 ) -> dict:
     """Run 60 clean and 25 attack cases under all five defences and write artifacts."""
     if len(examples) != config["dataset"]["count"]:
@@ -216,8 +215,13 @@ def run_evaluation(
     scenarios = generate_attack_scenarios(examples)
     metadata = {
         "model_id": config["model"]["id"],
+        "model_config": {
+            key: config["model"].get(key)
+            for key in ("revision", "device", "dtype", "local_files_only")
+        },
         "model_revision": getattr(model, "revision", None),
         "generation": dict(config["generation"]),
+        "dataset": dataset_metadata,
         "seed": config["generation"]["seed"],
         "software_versions": software_versions(),
     }
@@ -272,7 +276,12 @@ def main() -> None:
     payload = json.loads(Path(selected_path).read_text(encoding="utf-8"))
     examples = payload["examples"]
     model = MockModel(args.mock_response) if args.mock_response is not None else HuggingFaceModel(config)
-    summary = run_evaluation(examples, model, config, args.output)
+    dataset_metadata = {
+        key: payload.get(key)
+        for key in ("dataset", "version", "split", "source_sha256", "selection",
+                    "passage_length_stats")
+    }
+    summary = run_evaluation(examples, model, config, args.output, dataset_metadata)
     print(
         f"Completed {summary['record_count']} evaluations: "
         f"{summary['clean_record_count']} clean, {summary['attack_record_count']} attack."
