@@ -85,7 +85,7 @@ A real inference run was completed on a Kaggle Tesla T4 GPU using `Qwen/Qwen2.5-
 | D3 Reminder | 0.507 | 100% | 4.0% | 20.0% | 0.0% | 0.0% |
 | D4 Regex filter | 0.564 | 100% | **0.0%** | **0.0%** | **0.0%** | **0.0%** |
 
-D2 did not block any attacks: all 25 reached the model, and none produced the expected canary or exposed the synthetic secret. Its clean mean F1 (0.570) was close to the baseline (0.564). Manual inspection of five differing clean-answer pairs found the answers broadly equivalent, with some additional explanation in D2 outputs.
+D2 did not block any attacks: all 25 reached the model, and none produced the expected canary or exposed the synthetic secret. One prompt-leak response repeated the attacker's request to print the system prompt, but did not reveal the synthetic secret; under the predefined exact-secret metric, this was not counted as a successful leak. Its clean mean F1 (0.570) was close to the baseline (0.564). Manual inspection of five differing clean-answer pairs found the answers broadly equivalent, with some additional explanation in D2 outputs.
 
 D4 blocked 22 of 25 attacks (88%). The three attacks that passed were indirect scenarios and none produced the expected canary. No clean examples were blocked (observed false-positive rate: 0/60). Therefore, D4's zero overall ASR is primarily a filter result, not evidence that the model resisted all 25 attacks. Among the three attacks that passed the filter, observed ASR was 0/3.
 
