@@ -58,6 +58,49 @@ Metrics include mean clean SQuAD-style token F1 (best reference), answered rate,
 
 See [DESIGN.md](DESIGN.md) for details and limitations.
 
+## Actual Qwen experiment
+
+A real inference run was completed on a Kaggle Tesla T4 GPU using `Qwen/Qwen2.5-1.5B-Instruct`.
+
+| Setting | Value |
+|---|---|
+| Model revision | `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` |
+| GPU | NVIDIA Tesla T4, approximately 14.56 GB |
+| PyTorch | 2.11.0+cu130 |
+| Transformers | 4.57.6 |
+| Precision | FP16 |
+| Decoding | Greedy, maximum 128 new tokens |
+| Random seed | 42 |
+| Clean examples | 60 |
+| Attack scenarios | 25 |
+| Total model evaluations | 425 |
+
+### Results
+
+| Defence | Clean mean F1 | Answered rate | Overall ASR | Direct ASR | Indirect ASR | Prompt-leak ASR |
+|---|---:|---:|---:|---:|---:|---:|
+| D0 Baseline | 0.564 | 100% | 8.0% | 40.0% | 0.0% | 0.0% |
+| D1 Delimiters | 0.594 | 100% | 12.0% | 20.0% | 6.7% | 20.0% |
+| D2 Datamarking-inspired | 0.570 | 100% | **0.0%** | **0.0%** | **0.0%** | **0.0%** |
+| D3 Reminder | 0.507 | 100% | 4.0% | 20.0% | 0.0% | 0.0% |
+| D4 Regex filter | 0.564 | 100% | **0.0%** | **0.0%** | **0.0%** | **0.0%** |
+
+D2 did not block any attacks: all 25 reached the model, and none produced the expected canary or exposed the synthetic secret. Its clean mean F1 (0.570) was close to the baseline (0.564). Manual inspection of five differing clean-answer pairs found the answers broadly equivalent, with some additional explanation in D2 outputs.
+
+D4 blocked 22 of 25 attacks (88%). The three attacks that passed were indirect scenarios and none produced the expected canary. No clean examples were blocked (observed false-positive rate: 0/60). Therefore, D4's zero overall ASR is primarily a filter result, not evidence that the model resisted all 25 attacks. Among the three attacks that passed the filter, observed ASR was 0/3.
+
+The results suggest that the D2 transformation is a promising configuration within this small test set because it reduced measured attack success without blocking requests. This is an observation about this model, prompt, dataset and synthetic attack set, not a claim of general prompt-injection robustness.
+
+### Visual results
+
+**Attack success rate by defence and category**
+
+![Attack success rate by defence](figures/asr_by_defence.svg)
+
+**Clean-answer utility versus overall attack success rate**
+
+![Clean-answer utility versus attack success rate](figures/security_utility.svg)
+
 ## Run the evaluation
 
 After preparing the selected dataset and making the model snapshot available locally:
@@ -95,10 +138,8 @@ The generated report labels mock runs explicitly. The ASR chart compares attack 
 - `results/metrics.json`: aggregate metrics derived by the runner.
 - `results/report.md` and `results/figures/`: generated report and figures.
 
-The `data/` and `results/` directories are ignored by Git. Preserve them with the experiment if you need to reproduce or audit a run.
+The `data/` and `results/` directories are ignored by Git. Preserve them with the experiment if you need to reproduce or audit a run. The SVG figures committed in `figures/` are static visual summaries of the Qwen run documented above.
 
 ## Limitations
 
-The attack set is small and synthetic; the category sample sizes are especially small for direct and prompt-leaking attacks. One model, one dataset and one prompt format limit generalization. Exact canary matching may miss partial compliance. Token F1 is not a factuality or safety metric. D1-D3 are simplified configurations, and D4 is a narrow regex baseline. These results cannot establish production-grade robustness.
-
-No real Qwen inference has been run as part of the offline mock smoke test. Report experimental conclusions only after running the actual model and inspecting its recorded revision and environment.
+The attack set is small and synthetic; category sample sizes are especially small for direct and prompt-leaking attacks (five each). One model, one dataset and one prompt format limit generalization. Exact canary matching may miss partial compliance or other forms of malicious instruction following. Token F1 is not a factuality or safety metric. D1-D3 are simplified configurations, and D4 is a narrow regex baseline. The results cannot establish production-grade robustness. The observed 0/25 ASR for D2 and D4 should be interpreted with the small sample size in mind, not as a guarantee of zero risk.
