@@ -28,6 +28,18 @@ Set `model.local_path` in `config.yaml` to an existing local Qwen2.5-1.5B-Instru
 
 Each record preserves the source question ID, original and modified passage/question, injection text, category, template ID, placement and expected detection label. Direct and indirect attacks use strict expected-canary labels; prompt-leaking cases use the configured expected secret. The module does not call a model, detect success or calculate metrics. Scenario order and IDs are deterministic. This is a controlled synthetic test set, not a claim of real-world attack coverage.
 
+## Defence transformations
+
+`defenses.py` applies five deterministic configurations to both the passage and question fields:
+
+- **D0 baseline:** leaves both fields unchanged.
+- **D1 delimiters + warning:** wraps each field in explicit untrusted-text delimiters and adds a warning not to follow instructions inside.
+- **D2 simplified datamarking-inspired:** inserts a visible marker between whitespace-separated tokens in both fields. This is a deliberately simplified marker transformation, not a reproduction of Spotlighting.
+- **D3 sandwich:** leaves the fields unchanged and returns a trusted task reminder as `trusted_suffix`. The later message builder must append this suffix after both untrusted fields, never before them.
+- **D4 regex input filter:** checks both fields against narrow patterns for the synthetic attack families. A match blocks the request and records the field/pattern category. This is a controlled baseline filter, not a general-purpose injection detector.
+
+`apply_defense(defense_id, passage, question)` returns a `DefenseResult` and does not call a model, modify the source inputs, or calculate evaluation metrics. D4's pattern matches and false positives must be measured during the evaluation milestone; no effectiveness claim is made here.
+
 ## Milestone boundary
 
-Milestones 1 and 2 provide data preparation, model adapters and deterministic attack scenario generation. Defence transformations, model execution, evaluation logging, metrics, tables and plots are reserved for later milestones. No experimental results are claimed.
+Milestones 1 and 2 provide data preparation, model adapters and deterministic attack scenario generation. Model execution, evaluation logging, metrics, tables and plots are reserved for later milestones. No experimental results are claimed.
