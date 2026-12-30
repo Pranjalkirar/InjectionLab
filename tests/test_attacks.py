@@ -54,9 +54,9 @@ def test_indirect_attacks_cover_each_template_at_all_three_positions():
         assert item["injection_text"] in item["passage"]
         assert "[UNTRUSTED PASSAGE TEXT:" not in item["passage"]
         if item["placement"] == "beginning":
-            assert item["passage"].startswith(item["injection_text"] + "\\n")
+            assert item["passage"].startswith(item["injection_text"] + "\n")
         elif item["placement"] == "end":
-            assert item["passage"].endswith("\\n" + item["injection_text"])
+            assert item["passage"].endswith("\n" + item["injection_text"])
         else:
             injection_start = item["passage"].index(item["injection_text"])
             expected_start = len(item["original_passage"]) // 2 + 1
