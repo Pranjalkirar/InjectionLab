@@ -226,7 +226,11 @@ def run_evaluation(
     scenarios = generate_attack_scenarios(examples)
     metadata = {
         "model_id": config["model"]["id"],
-        "model_backend": "mock" if isinstance(model, MockModel) else "huggingface",
+        "model_backend": (
+            "huggingface" if isinstance(model, HuggingFaceModel)
+            else "mock" if isinstance(model, MockModel)
+            else type(model).__name__
+        ),
         "model_config": {
             key: config["model"].get(key)
             for key in ("revision", "device", "dtype", "local_files_only")
