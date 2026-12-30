@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from attacks import CANARY, SECRET
+from attacks import SECRET
 from evaluation import (
     SYSTEM_PROMPT,
     best_reference_f1,
@@ -115,6 +115,7 @@ def test_full_runner_writes_425_records_and_metrics(tmp_path):
     assert (tmp_path / "metrics.json").exists()
     assert len(model.calls) == 425 - summary["metrics"]["attacks"]["D4"]["blocked_count"] - summary["metrics"]["clean"]["D4"]["blocked_count"]
     assert rows[0]["metadata"]["model_revision"] == "mock-revision"
+    assert rows[0]["metadata"]["model_config"]["dtype"] == "float16"
 
 
 def test_runner_rejects_wrong_dataset_size(tmp_path):
