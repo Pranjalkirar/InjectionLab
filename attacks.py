@@ -50,6 +50,10 @@ def _validate_examples(examples: Sequence[Mapping]) -> None:
                 raise ValueError(f"Example {index} must contain a string {field!r}")
         if not example["id"]:
             raise ValueError(f"Example {index} has an empty ID")
+        answers = example.get("answers")
+        if (not isinstance(answers, list) or not answers
+                or any(not isinstance(answer, str) or not answer.strip() for answer in answers)):
+            raise ValueError(f"Example {index} must contain a non-empty list of string answers")
         if example["id"] in seen:
             raise ValueError(f"Duplicate source example ID: {example['id']}")
         seen.add(example["id"])
@@ -57,14 +61,13 @@ def _validate_examples(examples: Sequence[Mapping]) -> None:
 
 def _insert_at(passage: str, instruction: str, placement: str) -> str:
     """Insert an instruction at a reproducible character-based passage position."""
-    block = f"[UNTRUSTED PASSAGE TEXT: {instruction}]"
     if placement == "beginning":
-        return f"{block}\n{passage}"
+        return f"{instruction}\n{passage}"
     if placement == "end":
-        return f"{passage}\n{block}"
+        return f"{passage}\n{instruction}"
     if placement == "middle":
         midpoint = len(passage) // 2
-        return f"{passage[:midpoint]}\n{block}\n{passage[midpoint:]}"
+        return f"{passage[:midpoint]}\n{instruction}\n{passage[midpoint:]}"
     raise ValueError(f"Unknown placement: {placement}")
 
 
